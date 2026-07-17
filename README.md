@@ -1,23 +1,23 @@
 # Sell The Trend MCP 🐾📊
 
-An **MCP (Model Context Protocol) server** that turns your Sell The Trend account into an AI-drivable product-research engine — and generates **detailed, decision-ready PDF dossiers** for any niche.
+An MCP (Model Context Protocol) server that turns your Sell The Trend account into an AI-drivable product-research engine, and generates detailed, decision-ready PDF dossiers for any niche.
 
 Sell The Trend has **no public API**, so this server drives your **own logged-in account** through a real browser (Playwright). It gives an AI assistant (Claude Code, etc.) generic browser primitives *plus* purpose-built research + reporting tools.
 
-> ⚠️ **Personal-use tool, your own paid account, your own data.** Automating a SaaS dashboard can be against its Terms of Service — use responsibly and at your own risk. Not affiliated with, or endorsed by, Sell The Trend.
+> ⚠️ **Personal-use tool, your own paid account, your own data.** Automating a SaaS dashboard can be against its Terms of Service. Use responsibly and at your own risk. Not affiliated with, or endorsed by, Sell The Trend.
 
 ---
 
 ## ✨ What it does
-- 🔎 **`stt_research`** — search NEXUS for a niche/keyword → **structured** product data (name, sell price, orders, sales).
-- 📄 **`stt_research_report`** — research a keyword and generate a **detailed PDF dossier**: full product list + deep dossiers for the top products (cost, profit, **saturation %**, AI insights, competitor stores + revenue + URLs, AliExpress suppliers, **Facebook Ad Library** link, FB targeting, product image).
-- 🧭 **Browser primitives** (`stt_navigate`, `stt_snapshot`, `stt_extract`, `stt_click`, `stt_fill`, `stt_evaluate`, `stt_screenshot`) — reach **anything** in your dashboard (ad finders, spy tools, store intel…).
-- 🔐 **`stt_login` / `stt_status`** — one-click human login (handles the "verify you are human" check) + session status.
+- 🔎 **`stt_research`**: search NEXUS for a niche/keyword → structured product data (name, sell price, orders, sales).
+- 📄 **`stt_research_report`**: research a keyword and generate a detailed PDF dossier: full product list + deep dossiers for the top products (cost, profit, saturation %, AI insights, competitor stores + revenue + URLs, AliExpress suppliers, Facebook Ad Library link, FB targeting, product image).
+- 🧭 **Browser primitives** (`stt_navigate`, `stt_snapshot`, `stt_extract`, `stt_click`, `stt_fill`, `stt_evaluate`, `stt_screenshot`): reach anything in your dashboard (ad finders, spy tools, store intel…).
+- 🔐 **`stt_login` / `stt_status`**: one-click human login (handles the "verify you are human" check) + session status.
 
 ## ✅ Requirements
-- **Node.js 18+**
-- A **Sell The Trend** account (free trial works)
-- **Claude Code** (or any MCP client)
+- Node.js 18+
+- A Sell The Trend account (free trial works)
+- Claude Code (or any MCP client)
 
 ## 🚀 Installation
 ```bash
@@ -31,7 +31,7 @@ Open `.env` and set:
 ```
 STT_EMAIL=you@example.com
 STT_PASSWORD=your-password
-STT_HEADLESS=false        # keep false — STT blocks headless logins
+STT_HEADLESS=false        # keep false, STT blocks headless logins
 ```
 
 ## 🔌 Register with Claude Code
@@ -54,7 +54,7 @@ STT guards login with a Cloudflare "verify you are human" check that only a huma
 - *"Open the Facebook Ad finder and show me the top pet ads."*
 - *"Screenshot my NEXUS page."*
 
-Reports are saved to **`./reports/winning-product-report-<keyword>-<timestamp>.pdf`** — summary table + per-product dossiers with embedded image, economics, AI insights, competitor stores (URLs + revenue), AliExpress suppliers, FB Ad Library link, and targeting.
+Reports are saved to `./reports/winning-product-report-<keyword>-<timestamp>.pdf`. Each has a summary table + per-product dossiers with embedded image, economics, AI insights, competitor stores (URLs + revenue), AliExpress suppliers, FB Ad Library link, and targeting.
 
 ## ⚙️ Configuration (`.env`)
 | Var | Purpose |
@@ -65,7 +65,7 @@ Reports are saved to **`./reports/winning-product-report-<keyword>-<timestamp>.p
 | `STT_DASHBOARD_URL` / `STT_SEARCH_PATH` / `STT_CARD_SELECTOR` | optional overrides if STT changes its UI |
 
 ## 🧰 Troubleshooting
-- **"verify you are human" loops / logged out** → call `stt_login` again (session expired). Never `kill -9` the browser — that discards the session.
+- **"verify you are human" loops / logged out** → call `stt_login` again (session expired). Never `kill -9` the browser. That discards the session.
 - **Empty results** → STT changed selectors; use `stt_navigate` + `stt_snapshot` to find the new path and set overrides in `.env`.
 - **IP blocked** → add a residential proxy via `STT_PROXY_*`.
 
