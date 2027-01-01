@@ -2,7 +2,7 @@
 
 An MCP (Model Context Protocol) server that turns your Sell The Trend account into an AI-drivable product-research engine, and generates detailed, decision-ready PDF dossiers for any niche.
 
-Sell The Trend has **no public API**, so this server drives your **own logged-in account** through a real browser (Playwright). It gives an AI assistant (Claude Code, etc.) generic browser primitives *plus* purpose-built research + reporting tools.
+Sell The Trend has **no public API**, so this server drives your **own logged-in account** through a real browser (Playwright). It gives any AI assistant that speaks MCP generic browser primitives *plus* purpose-built research + reporting tools.
 
 > ⚠️ **Personal-use tool, your own paid account, your own data.** Automating a SaaS dashboard can be against its Terms of Service. Use responsibly and at your own risk. Not affiliated with, or endorsed by, Sell The Trend.
 
@@ -17,7 +17,7 @@ Sell The Trend has **no public API**, so this server drives your **own logged-in
 ## ✅ Requirements
 - Node.js 18+
 - A Sell The Trend account (free trial works)
-- Claude Code (or any MCP client)
+- Any MCP client
 
 ## 🚀 Installation
 ```bash
@@ -34,21 +34,29 @@ STT_PASSWORD=your-password
 STT_HEADLESS=false        # keep false, STT blocks headless logins
 ```
 
-## 🔌 Register with Claude Code
-```bash
-claude mcp add sellthetrend -s user -- node /ABSOLUTE/PATH/TO/sellthetrend-mcp/server.mjs
+## 🔌 Register with your MCP client
+Add the server to your client's MCP config file. Most clients use this shape:
+```json
+{
+  "mcpServers": {
+    "sellthetrend": {
+      "command": "node",
+      "args": ["/ABSOLUTE/PATH/TO/sellthetrend-mcp/server.mjs"]
+    }
+  }
+}
 ```
-Then **restart Claude Code** so the tools load. Verify: `claude mcp list` → `sellthetrend ✔ Connected`.
+Restart the client so the tools load, then check that `sellthetrend` shows as connected in its MCP server list.
 
 ## 🔑 First login (once per server start)
 STT guards login with a Cloudflare "verify you are human" check that only a human can pass. So:
-1. In Claude, call **`stt_login`** (or just ask: *"log into Sell The Trend"*).
+1. In your AI assistant, call **`stt_login`** (or just ask: *"log into Sell The Trend"*).
 2. A browser window opens (email + password pre-filled). **Tick "verify you are human" → Sign in.**
 3. The session is held by the running server and reused for every tool call.
 
 *(Standalone alternative when the server isn't running: `node login.mjs`.)*
 
-## 💡 Usage examples (in Claude)
+## 💡 Usage examples
 - *"Research the **catnip** niche on Sell The Trend and give me a detailed PDF report."* → drops a dossier in `./reports/`.
 - *"Find winning **cat dental** products with their cost, profit and saturation."*
 - *"Open the Facebook Ad finder and show me the top pet ads."*
