@@ -91,20 +91,18 @@ tool("stt_navigate", {
   title: "Open a page", readOnly: true,
   description: "Opens any Sell The Trend page and returns its text, links and buttons. Other websites are refused.",
   input: { pathOrUrl: z.string().describe("For example: /dashboard/desk") },
-}, async ({ pathOrUrl }) => browser.snapshot(await browser.visit(pathOrUrl)));
+}, async ({ pathOrUrl }) => { await browser.visit(pathOrUrl); return browser.snapshot(); });
 
-tool("stt_snapshot", { title: "Read the open page", readOnly: true, description: "Returns the text, links and buttons of the page that is open now." },
-  async () => browser.snapshot(await browser.openSitePage()));
+tool("stt_snapshot", { title: "Read the open page", readOnly: true, description: "Returns the text, links and buttons of the page that is open now." }, browser.snapshot);
 
 tool("stt_extract", {
   title: "Read parts of the page", readOnly: true,
   description: "Returns the text, or one attribute, of every element that matches a CSS selector on the open page.",
   input: { selector: z.string(), attribute: z.string().optional(), limit: z.number().int().min(1).max(500).default(50) },
-}, async ({ selector, attribute, limit }) => {
-  const page = await browser.openSitePage();
-  return page.locator(selector).evaluateAll((els, { attribute, limit }) => els.slice(0, limit)
-    .map((el) => (attribute ? el.getAttribute(attribute) : (el.innerText ?? "").trim())), { attribute, limit });
-});
+}, ({ selector, attribute, limit }) => browser.readSite((page) => page.locator(selector).evaluateAll(
+  (els, { attribute, limit }) => els.slice(0, limit).map((el) => (attribute ? el.getAttribute(attribute) : (el.innerText ?? "").trim())),
+  { attribute, limit },
+)));
 
 tool("stt_click", {
   title: "Click", description: "Clicks an element on the open page, by CSS selector or by its visible text. This acts on the real account, so ask the person before anything that buys, publishes, changes or deletes.",
@@ -131,7 +129,7 @@ tool("stt_screenshot", {
   title: "Take a screenshot", readOnly: true, description: "Returns a picture of the open page.",
   input: { fullPage: z.boolean().default(false) },
 }, async ({ fullPage }) => {
-  const image = await (await browser.openSitePage()).screenshot({ fullPage, type: "jpeg", quality: 75 });
+  const image = await browser.readSite((page) => page.screenshot({ fullPage, type: "jpeg", quality: 75 }));
   return { content: [{ type: "image", data: image.toString("base64"), mimeType: "image/jpeg" }] };
 });
 
@@ -140,7 +138,7 @@ if (config.allowEvaluate) {
   tool("stt_evaluate", {
     title: "Run JavaScript", description: "Runs a JavaScript expression in the open Sell The Trend page and returns the result.",
     input: { script: z.string() },
-  }, async ({ script }) => (await browser.openSitePage()).evaluate(script));
+  }, ({ script }) => browser.readSite((page) => page.evaluate(script)));
 }
 
 let closing = false;

@@ -24,15 +24,25 @@ document.addEventListener("click", (e) => {
 });
 </script>`);
 
-export function startSite() {
+const listen = (server) => new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(`http://127.0.0.1:${server.address().port}`)));
+const stop = (server) => { server.closeAllConnections(); server.close(); };
+
+export async function startSite() {
   const seen = [];
+  // Another website, which the server must never read from or type into.
+  const other = http.createServer((req, res) => res.writeHead(200, { "content-type": "text/html" }).end(html('<h1>Elsewhere</h1><input type="email" name="email"><input type="password" name="password">')));
+  const elsewhere = await listen(other);
+  const site = { seen, loginSendsAway: false, stop: () => { stop(server); stop(other); } };
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
     seen.push(`${req.method} ${url.pathname}`);
     const send = (body, status = 200, headers = {}) => res.writeHead(status, { "content-type": "text/html", ...headers }).end(body);
     if (url.pathname === "/login" && req.method === "POST") return send("", 303, { location: "/dashboard/desk", "set-cookie": "s=1; Path=/; Max-Age=3600" });
+    if (url.pathname === "/login" && site.loginSendsAway) return send("", 302, { location: elsewhere });
     if (url.pathname === "/login") return send(html('<form method="post"><input type="email" name="email"><input type="password" name="password"><button>Sign in</button></form>'));
     if (!/s=1/.test(req.headers.cookie ?? "")) return send("", 302, { location: "/login" });
+    if (url.pathname === "/dashboard/away") return send("", 302, { location: elsewhere });
+    if (url.pathname === "/dashboard/away-later") return send(html(`<h1>Here</h1><script>setTimeout(() => { location.href = "${elsewhere}"; }, 1500)</script>`));
     if (url.pathname === "/dashboard/check") return send(html("<h1>Please verify you are human</h1>"));
     if (url.pathname === "/dashboard/products/everything") {
       const q = url.searchParams.get("search");
@@ -41,7 +51,6 @@ export function startSite() {
     if (url.pathname === "/dashboard/desk") return send(html('<h1>Desk</h1><a href="/dashboard/products/everything">NEXUS</a><button onclick="this.textContent=\'Pressed\'">Press me</button><input id="q">'));
     return send(html("Not found"), 404);
   });
-  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve({
-    url: `http://127.0.0.1:${server.address().port}`, seen, stop: () => { server.closeAllConnections(); server.close(); },
-  })));
+  site.url = await listen(server);
+  return site;
 }

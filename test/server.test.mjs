@@ -37,6 +37,16 @@ test("refuses other websites, missing pages and human checks", async () => {
   assert.match((await t.call("stt_navigate", { pathOrUrl: "/dashboard/check" })).error, /human check/);
 });
 
+test("does not read another website that a page leads to", async () => {
+  assert.match((await t.call("stt_navigate", { pathOrUrl: "/dashboard/away" })).error, /another website/);
+  assert.match((await t.call("stt_snapshot")).error, /No Sell The Trend page/);
+  assert.equal((await t.call("stt_navigate", { pathOrUrl: "/dashboard/away-later" })).text, "Here");
+  await new Promise((r) => setTimeout(r, 2000));
+  for (const [name, args] of [["stt_snapshot"], ["stt_extract", { selector: "h1" }], ["stt_screenshot"], ["stt_fill", { selector: "[name=email]", value: "x" }]]) {
+    assert.match((await t.call(name, args)).error, /No Sell The Trend page/, name);
+  }
+});
+
 test("waits for the whole grid, then sorts", async () => {
   const r = await t.call("stt_research", { keyword: "desk", sortBy: "orders", limit: 3 });
   assert.equal(r.found, 6);

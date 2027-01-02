@@ -94,7 +94,7 @@ All are optional. Set them in `.env` or in the `env` block of your MCP client's 
 
 ## Safety
 
-- The signed-in browser only opens pages on sellthetrend.com when a tool asks for an address.
+- Tools only open and read pages on sellthetrend.com. If a page leads to another website, nothing is read from it and your password is not filled in there.
 - `stt_click` and `stt_fill` act on your real account. Keep your client's approval prompt on for them.
 - Page text is written by other people and could contain instructions aimed at an AI. That is why `stt_evaluate` is off unless you turn it on.
 - Reports are printed in a second browser that is not signed in and has scripts switched off.

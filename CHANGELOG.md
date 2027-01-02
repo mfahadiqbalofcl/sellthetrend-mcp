@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+Fixed
+- A Sell The Trend page that led to another website could be read by the tools. Now nothing is read from it.
+- Saved sign-in details are no longer filled in if the sign-in page leads to another website.
+
 ## 0.2.0
 
 Added
