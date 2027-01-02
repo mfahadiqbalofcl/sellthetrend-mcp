@@ -32,13 +32,15 @@ export async function startSite() {
   // Another website, which the server must never read from or type into.
   const other = http.createServer((req, res) => res.writeHead(200, { "content-type": "text/html" }).end(html('<h1>Elsewhere</h1><input type="email" name="email"><input type="password" name="password">')));
   const elsewhere = await listen(other);
-  const site = { seen, loginSendsAway: false, stop: () => { stop(server); stop(other); } };
+  const site = { seen, loginSendsAway: false, loginMovesAway: false, stop: () => { stop(server); stop(other); } };
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
     seen.push(`${req.method} ${url.pathname}`);
     const send = (body, status = 200, headers = {}) => res.writeHead(status, { "content-type": "text/html", ...headers }).end(body);
     if (url.pathname === "/login" && req.method === "POST") return send("", 303, { location: "/dashboard/desk", "set-cookie": "s=1; Path=/; Max-Age=3600" });
     if (url.pathname === "/login" && site.loginSendsAway) return send("", 302, { location: elsewhere });
+    // No email field here, so filling has to wait, and meanwhile the page moves away.
+    if (url.pathname === "/login" && site.loginMovesAway) return send(html(`<input type="password" name="password"><script>setTimeout(() => { location.href = "${elsewhere}"; }, 1500)</script>`));
     if (url.pathname === "/login") return send(html('<form method="post"><input type="email" name="email"><input type="password" name="password"><button>Sign in</button></form>'));
     if (!/s=1/.test(req.headers.cookie ?? "")) return send("", 302, { location: "/login" });
     if (url.pathname === "/dashboard/away") return send("", 302, { location: elsewhere });

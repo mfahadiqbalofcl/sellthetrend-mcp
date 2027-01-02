@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+Fixed
+- Saved sign-in details are also kept back if the sign-in page moves to another website while the form is being filled in.
+
 ## 0.2.1
 
 Fixed

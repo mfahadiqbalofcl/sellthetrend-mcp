@@ -12,11 +12,14 @@ test("login fills in the saved details, never on another website, and notices wh
   const { closeBrowser, login, openPage } = await import("../lib/browser.mjs");
   try {
     const page = await openPage();
-    site.loginSendsAway = true;
-    assert.equal(await login({ hidden: true }), false);
-    assert.equal(await page.inputValue("[name=email]"), "");
-    assert.equal(await page.inputValue("[name=password]"), "");
-    site.loginSendsAway = false;
+    for (const how of ["loginSendsAway", "loginMovesAway"]) {
+      site[how] = true;
+      assert.equal(await login({ hidden: true }), false);
+      assert.equal(await page.textContent("h1"), "Elsewhere");
+      assert.equal(await page.inputValue("[name=email]"), "", how);
+      assert.equal(await page.inputValue("[name=password]"), "", how);
+      site[how] = false;
+    }
     assert.equal(await login({ hidden: true }), false);
     assert.equal(await page.inputValue("[name=email]"), "a@example.com");
     assert.ok(!site.seen.includes("POST /login"));
