@@ -1,20 +1,39 @@
 {
   "name": "sellthetrend-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "author": "Fahad Iqbal (@mfahadiqbalofcl)",
   "repository": "github:mfahadiqbalofcl/sellthetrend-mcp",
   "type": "module",
-  "description": "Unofficial MCP server for Sell The Trend — drives your own logged-in account via a headless browser (no public API exists).",
-  "bin": { "sellthetrend-mcp": "server.mjs" },
+  "description": "Unofficial MCP server for Sell The Trend. Research products in your own signed-in account and save PDF or CSV reports.",
+  "bin": {
+    "sellthetrend-mcp": "server.mjs"
+  },
   "scripts": {
     "start": "node server.mjs",
-    "postinstall": "echo 'Next: npx playwright install chromium'"
+    "login": "node login.mjs",
+    "sample": "node test/sample.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.0",
-    "dotenv": "^16.4.5",
-    "playwright": "^1.49.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "playwright": "^1.66.1",
     "zod": "^4.6.7"
-  }
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "files": [
+    "server.mjs",
+    "login.mjs",
+    "lib"
+  ],
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "sell-the-trend",
+    "dropshipping",
+    "product-research",
+    "playwright"
+  ]
 }
